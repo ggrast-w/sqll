@@ -1,0 +1,37 @@
+-- Create a Date table in Power BI
+Calendar =
+ADDCOLUMNS(
+    CALENDAR(MIN(Sales[OrderDate]), MAX(Sales[OrderDate])),
+    "Year", YEAR([Date]),
+    "Month Number", MONTH([Date]),
+    "Month", FORMAT([Date], "MMM"),
+    "Year-Month", FORMAT([Date], "YYYY-MM")
+)
+
+-- Core measures
+Total Revenue = SUM(Sales[Revenue_AZN])
+
+Total Profit = SUM(Sales[Profit_AZN])
+
+Total Orders = DISTINCTCOUNT(Sales[OrderID])
+
+Units Sold = SUM(Sales[Quantity])
+
+Average Order Value = DIVIDE([Total Revenue], [Total Orders], 0)
+
+Profit Margin = DIVIDE([Total Profit], [Total Revenue], 0)
+
+Completed Orders =
+CALCULATE([Total Orders], Sales[OrderStatus] = "Completed")
+
+Returned Orders =
+CALCULATE([Total Orders], Sales[OrderStatus] = "Returned")
+
+Cancelled Orders =
+CALCULATE([Total Orders], Sales[OrderStatus] = "Cancelled")
+
+Revenue per Unit = DIVIDE([Total Revenue], [Units Sold], 0)
+
+-- Optional: completed-only revenue if your report requires excluding non-completed orders
+Completed Revenue =
+CALCULATE([Total Revenue], Sales[OrderStatus] = "Completed")
